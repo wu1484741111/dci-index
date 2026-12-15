@@ -371,7 +371,7 @@ const DB='https://dci-lounge-default-rtdb.europe-west1.firebasedatabase.app';let
 const dbk=k=>k.replace(/\./g,'p').replace(/\|/g,'_').replace(/-/g,'m'),dbErr=()=>{if(!dbWarned){dbWarned=true;toast('建築資料庫連不上，這次蓋的東西不會被保存')}};
 function dbPut(key,sp){fetch(`${DB}/w2/pieces/${dbk(key)}.json`,{method:'PUT',body:JSON.stringify(sp)}).then(r=>{if(!r.ok)dbErr()}).catch(dbErr)}
 function dbDel(key){fetch(`${DB}/w2/pieces/${dbk(key)}.json`,{method:'DELETE'}).then(r=>{if(!r.ok)dbErr()}).catch(dbErr)}
-function adoptPiece(q){const sp=cleanSpec(q);if(addPiece(sp,false))dbPut(pkey(sp),sp)}
+function adoptPiece(q){const sp=cleanSpec(q);addPiece(sp,false)}
 async function loadPieces(){if(dbLoaded)return;dbLoaded=true;try{const r=await fetch(`${DB}/w2/pieces.json`);if(!r.ok)throw 0;const d=await r.json();let n=0;if(d)for(const v of Object.values(d).slice(0,12000))if(addPiece(cleanSpec(v),false))n++;if(n)toast(`已載入 ${n} 個保存的建築`)}catch(e){dbErr()}}
 function addPiece(sp,net){if(!sp)return false;const key=pkey(sp);if(built.has(key)||built.size>=12000)return false;const{g,bx}=mkPiece(sp);g.userData.key=key;for(const b of bx){b.key=key;BOXS[2].push(b)}BG.add(g);built.set(key,{sp,g});if(net){sendB(['add',sp]);dbPut(key,sp)}return true}
 function delPiece(key,net){const v=built.get(key);if(!v)return;BG.remove(v.g);BOXS[2]=BOXS[2].filter(b=>b.key!==key);built.delete(key);if(net){sendB(['del',key]);dbDel(key)}}
