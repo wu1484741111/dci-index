@@ -372,8 +372,8 @@ const dbk=k=>k.replace(/\./g,'p').replace(/\|/g,'_').replace(/-/g,'m'),dbErr=()=
 function dbPut(key,sp){fetch(`${DB}/w2/pieces/${dbk(key)}.json`,{method:'PUT',body:JSON.stringify(sp)}).then(r=>{if(!r.ok)dbErr()}).catch(dbErr)}
 function dbDel(key){fetch(`${DB}/w2/pieces/${dbk(key)}.json`,{method:'DELETE'}).then(r=>{if(!r.ok)dbErr()}).catch(dbErr)}
 function adoptPiece(q){const sp=cleanSpec(q);addPiece(sp,false)}
-async function loadPieces(){if(dbLoaded)return;dbLoaded=true;try{const r=await fetch(`${DB}/w2/pieces.json`);if(!r.ok)throw 0;const d=await r.json();let n=0;if(d)for(const v of Object.values(d).slice(0,24000))if(addPiece(cleanSpec(v),false))n++;if(n)toast(`已載入 ${n} 個保存的建築`)}catch(e){dbErr()}}
-function addPiece(sp,net){if(!sp)return false;const key=pkey(sp);if(built.has(key)||built.size>=24000)return false;const{g,bx}=mkPiece(sp);g.userData.key=key;for(const b of bx){b.key=key;BOXS[2].push(b)}BG.add(g);built.set(key,{sp,g});if(net){sendB(['add',sp]);dbPut(key,sp)}return true}
+async function loadPieces(){if(dbLoaded)return;dbLoaded=true;try{const r=await fetch(`${DB}/w2/pieces.json`);if(!r.ok)throw 0;const d=await r.json();let n=0;if(d)for(const v of Object.values(d).slice(0,36000))if(addPiece(cleanSpec(v),false))n++;if(n)toast(`已載入 ${n} 個保存的建築`)}catch(e){dbErr()}}
+function addPiece(sp,net){if(!sp)return false;const key=pkey(sp);if(built.has(key)||built.size>=36000)return false;const{g,bx}=mkPiece(sp);g.userData.key=key;for(const b of bx){b.key=key;BOXS[2].push(b)}BG.add(g);built.set(key,{sp,g});if(net){sendB(['add',sp]);dbPut(key,sp)}return true}
 function delPiece(key,net){const v=built.get(key);if(!v)return;BG.remove(v.g);BOXS[2]=BOXS[2].filter(b=>b.key!==key);built.delete(key);if(net){sendB(['del',key]);dbDel(key)}}
 const rc=new THREE.Raycaster();rc.far=14;
 const inPlot=(x,z)=>PLOTS.some(p=>Math.abs(x-p[1])<=58&&Math.abs(z-p[2])<=58);
@@ -552,7 +552,7 @@ async function net(){
   setInterval(()=>{try{rl=Object.values(getRelaySockets()).filter(x=>x.readyState===1).length}catch(_){}},2000);
   setTimeout(()=>{if(rl===0)toast('連不到中繼伺服器，朋友可能找不到你（換網路試試）')},10000);
   const[s1,g1]=room.makeAction('st'),[s2,g2]=room.makeAction('ch');
-  sendS=s1;sendC=s2;online=true;R=room;const[s3,g3]=room.makeAction('it');sendI=s3;const[s4,g4]=room.makeAction('bd');sendB=s4;g4(d=>{if(!Array.isArray(d))return;if(d[0]==='add')adoptPiece(d[1]);else if(d[0]==='del')delPiece(String(d[1]),false);else if(d[0]==='all'&&Array.isArray(d[1]))d[1].slice(0,24000).forEach(adoptPiece)});
+  sendS=s1;sendC=s2;online=true;R=room;const[s3,g3]=room.makeAction('it');sendI=s3;const[s4,g4]=room.makeAction('bd');sendB=s4;g4(d=>{if(!Array.isArray(d))return;if(d[0]==='add')adoptPiece(d[1]);else if(d[0]==='del')delPiece(String(d[1]),false);else if(d[0]==='all'&&Array.isArray(d[1]))d[1].slice(0,36000).forEach(adoptPiece)});
   g3(d=>{if(!Array.isArray(d))return;const it=items[d[0]];if(!it||it===held)return;it.mine=false;it.m.position.set(+d[1]||0,+d[2]||0,+d[3]||0);if(d[4]!=null)it.m.rotation.y=+d[4]||0});
   room.onPeerStream((s,id)=>{let v=vv.get(id);if(!v){v=document.createElement('video');v.autoplay=true;v.playsInline=true;vids.append(v);vv.set(id,v)}v.srcObject=s;v.muted=false;v.play?.().catch(()=>{});toast('收到朋友的聲音／畫面')});
   const st=()=>[me.x,me.y,me.z,me.yaw,me.name,me.av,me.hue,firing?(held.id>=8?2:1):0,me.pitch,world];
